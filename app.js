@@ -379,6 +379,44 @@
     'mi-fe': 'Particle mi / fe'
   };
 
+  // Grammar words for each sentence type (checked on lower-case words without accents or apostrophes).
+  // A mistake on one of these counts against the TYPE; a mistake on any other word counts as a WORD error.
+  var RX = (function () {
+    function R(p) { return new RegExp('^(?:' + p + ')$'); }
+    var pres = R('(?:dwi|dw|wyt|wyf|wy|dyn|dan|dych|dach|mae|ma|maen|oes|ydy|ydi|ydw|ydyn|ydan|ydych|ydach|does|yw|ydynt|dydy|dydi|dydyn|dwyt|dwy)(?:n|r|ch)?');
+    var imp = R('(?:r?oedd|doedd|r?oeddwn|doeddwn|r?oeddet|doeddet|r?oeddech|doeddech|r?oedden|doedden|r?oeddem|r?oeddent|r?on|don)(?:n|r|ch)?');
+    var cond = R('(?:byddwn|fyddwn|baswn|faswn|basai|fasai|basa|fasa|basech|fasech|basen|fasen|basem|basent|byddai|fyddai|byddet|fyddet|byddech|fyddech|bydden|fydden|byddem|byddent)(?:n|r)?');
+    var fut = R('(?:bydd|fydd|bydda|fydda|byddaf|fyddaf|byddi|fyddi|byddwch|fyddwch|byddan|fyddan|byddwn|fyddwn|byddant)(?:n|r)?');
+    var wedi = R('wedi'), yn = R('yn');
+    var aux = R('(?:wnes|gwnes|wnest|gwnest|wnaeth|gwnaeth|wnaethon|gwnaethon|wnaethoch|gwnaethoch|wnaethom|gwnaethom|wnaethant|gwnaethant|wnaethost|wnaethpwyd)');
+    var irrp = R('(?:es|aeth|aethon|aethoch|aethost|aethom|aethant|des|daeth|ddaeth|dest|daethon|ddaethon|daethoch|ddaethoch|daethost|daethom|ddaethom|daethant|ddaethant|ces|cest|ches|chest|cafodd|gafodd|chafodd|cawsom|cawson|cawsant|cawsoch|cefais|gefais|cefaist|ges|gest|gaeth|gaethon|gafon|gawson|ddes)');
+    var shortp = /^\w{3,}(?:ais|aist|asom|asoch|asant|odd|ont|ws)$/;
+    var irrf = R('(?:gwna|wna|gwnaf|wnaf|gwnei|wnei|gwneith|wneith|gwnaiff|wnaiff|gwnawn|wnawn|gwnewch|wnewch|gwnan|wnan|af|dof|doi|daw|ddaw|deuaf|cei|caf|cawn|cewch|ceith|caiff|gaiff|geith|gaf|gei|ewch|aiff|ddoi|ddof|eith|nei|neith|\\w{3,}(?:af|ith|iff))');
+    var irrc = R('(?:gwnawn|wnawn|gwnaen|wnaen|gwnai|wnai|awn|ai|aen|deuwn|ddeuwn|deuai|cawn|gawn|caen|gaen|cai|gai|\\w{4,}wn)');
+    var imper = R('(?:dere|dewch|tyrd|dos|cer|ewch|paid|peidiwch|gwranda|gwrandewch|gad|gadewch|\\w{3,}wch)');
+    var pass = R('(?:cafodd|gafodd|cael|caiff|gaiff|cafwyd|chafodd|cawsom|cawsant|ceir|cedwir|ces|cefais|\\w{3,}(?:wyd|ywyd))');
+    var neg = R('(?:ddim|dim|ni|nid|na|nac|nad|nag|byth|chwaith|erioed|neb)');
+    var ques = R('(?:beth|pwy|pryd|ble|lle|sut|pam|faint|pa|pun|sawl)');
+    var sans = R('(?:do|naddo|ydw|ydy|ydi|oes|oedd|nac|ydyn|ydych|wyt|bydda|fydda|bues|na|ie)');
+    var rel = R('(?:sy|sydd|a|y|yr)');
+    var bodcl = R('(?:bod|fod|mod|mai|taw|nad|bo)');
+    var conj = R('(?:arna|arnat|arno|arni|arnon|arnoch|arnyn|arnynt|ata|atat|ato|ati|aton|atoch|atyn|atynt|amdana|amdanat|amdano|amdani|amdanon|amdanoch|amdanyn|amdanynt|ganddo|ganddi|ganddon|ganddoch|ganddyn|ganddynt|gennyf|gennym|gen|iddo|iddi|iddyn|iddynt|imi|iti|inni|ichi|ohono|ohoni|ohonon|ohonoch|ohonyn|ohonynt|ohonof|ohonot|ynddo|ynddi|ynddyn|ynddynt|drosto|drosti|drosta|drostyn|wrtho|wrthi|wrthyn|wrthym|wrthyf|wrthot|wrthon|wrthoch|atom|ynof|ynot)');
+    var comp = R('(?:mwy|mor|cyn|gymaint|ag|na|nag|gorau|gwell|gwaeth|mwyaf|lleiaf|llai|gwaethaf|\\w{4,}(?:ach|af))');
+    var mife = R('(?:mi|fe)');
+    function any() { var l = arguments; return function (t) { for (var i = 0; i < l.length; i++) if (l[i].test(t)) return true; return false; }; }
+    function one(r) { return function (t) { return r.test(t); }; }
+    return {
+      'bod-present': one(pres), 'bod-imperfect': one(imp), 'bod-past': one(R('(?:bues|buest|buodd|buom|buoch|buon|fues|fuest|fuodd|fuom|fuoch|fuon|bu|fu)')),
+      'bod-future': one(fut), 'bod-conditional': one(cond), 'bod-habitual': any(fut, cond, imp),
+      'present-continuous': any(pres, yn), 'imperfect-continuous': any(imp, yn),
+      'perfect': any(pres, wedi), 'pluperfect': any(imp, wedi), 'future-perfect': any(fut, wedi), 'conditional-perfect': any(cond, wedi),
+      'past-short': function (t) { return shortp.test(t); }, 'past-wnes': any(aux), 'past-irregular': any(irrp, aux),
+      'future-short': any(irrf), 'conditional-short': any(irrc), 'imperative': any(imper), 'passive': any(pass),
+      'negative': one(neg), 'question': one(ques), 'short-answer': one(sans), 'relative': one(rel), 'bod-clause': one(bodcl),
+      'conj-prep': one(conj), 'comparative': any(comp), 'mi-fe': one(mife)
+    };
+  })();
+
   function wordsOf(str, strictForm) { var n = norm(str, strictForm); return n ? n.split(' ') : []; }
 
   // Align typed words (A) with expected words (B). Returns, for each expected word, 'm' (match), 's' + typed index (near miss) or 'x' (missing).
@@ -399,7 +437,7 @@
     i = n; j = m;
     while (j > 0) {
       if (i > 0 && Math.abs(dp[i][j] - (dp[i - 1][j - 1] + sub(A[i - 1], B[j - 1]))) < eps && sub(A[i - 1], B[j - 1]) < INF) {
-        res[j - 1] = A[i - 1] === B[j - 1] ? { t: 'm' } : { t: 's', i: i - 1 };
+        res[j - 1] = A[i - 1] === B[j - 1] ? { t: 'm', i: i - 1 } : { t: 's', i: i - 1 };
         i--; j--;
       } else if (i > 0 && Math.abs(dp[i][j] - (dp[i - 1][j] + 1)) < eps) { i--; }
       else { res[j - 1] = { t: 'x' }; j--; }
@@ -411,18 +449,29 @@
     var r = kind === 'correct' ? 'c' : kind === 'almost' ? 'a' : kind === 'revealed' ? 's' : 'w';
     var a = { k: keyOf(current), t: Date.now(), r: r, v: variantIdx, m: [], x: [] };
     if (r === 'c') return a;
-    if (!answer || !answer.trim() || r === 's' && !answer.trim()) { a.u = 1; return a; }
+    if (!answer || !answer.trim()) { a.u = 1; return a; }
     var vs = current.welsh[variantIdx];
     var A = wordsOf(answer, settings.strict), B = wordsOf(vs, settings.strict);
     var Td = wordsOf(answer, true), Bd = wordsOf(vs, true);
-    if (!B.length || A.length !== Td.length || B.length !== Bd.length) { a.u = 1; return a; }
+    if (!B.length || A.length !== Td.length || B.length !== Bd.length) { a.u = 1; a.d = norm(answer, false).slice(0, 300); return a; }
     var al = alignWords(A, B), matched = 0;
     al.forEach(function (o) { if (o.t !== 'x') matched++; });
-    if (r !== 'a' && matched / B.length < 0.4) { a.u = 1; return a; } // answer too far off to say which words were the problem
-    al.forEach(function (o, j) {
-      if (o.t === 'x') a.m.push(Bd[j]);
-      else if (o.t === 's') a.x.push([Bd[j], Td[o.i]]);
-    });
+    if (r !== 'a' && matched / B.length < 0.4) { a.u = 1; a.d = norm(answer, false).slice(0, 300); return a; } // too far off to say which words were the problem
+    // a run of missing words with the same number of unused typed words in the same gap = words swapped for each other
+    var j = 0;
+    while (j < al.length) {
+      if (al[j].t !== 'x') { if (al[j].t === 's') a.x.push([Bd[j], Td[al[j].i]]); j++; continue; }
+      var j2 = j;
+      while (j2 + 1 < al.length && al[j2 + 1].t === 'x') j2++;
+      var lo = 0, hi = A.length - 1, q;
+      for (q = j - 1; q >= 0; q--) if (al[q].t !== 'x') { lo = al[q].i + 1; break; }
+      for (q = j2 + 1; q < al.length; q++) if (al[q].t !== 'x') { hi = al[q].i - 1; break; }
+      var run = j2 - j + 1;
+      for (q = 0; q < run; q++) {
+        if (hi - lo + 1 === run) a.x.push([Bd[j + q], Td[lo + q]]); else a.m.push(Bd[j + q]);
+      }
+      j = j2 + 1;
+    }
     return a;
   }
 
@@ -433,29 +482,45 @@
   }
 
   function analyse() {
-    var byKey = sentByKey(), types = {}, words = {}, used = 0, wordAtt = 0;
+    var byKey = sentByKey(), types = {}, words = {}, used = 0;
     log.forEach(function (a) {
       var s = byKey[a.k];
-      if (!s) return;
+      if (!s || !s.welsh[a.v]) return;
       used++;
-      var err = a.r === 'c' ? 0 : a.r === 'a' ? 0.5 : 1;
-      (s.tags || []).forEach(function (t) {
-        var o = types[t] || (types[t] = { n: 0, err: 0 });
-        o.n++; o.err += err;
-      });
-      if (a.u || !s.welsh[a.v]) return;
-      wordAtt++;
-      var Lk = wordsOf(s.welsh[a.v], false), Sd = wordsOf(s.welsh[a.v], true);
-      var missed = {}, typed = {};
+      var tags = (s.tags || []).filter(function (t) { return RX[t]; });
+      var E = wordsOf(s.welsh[a.v], false), Sd = wordsOf(s.welsh[a.v], true);
+      var haveInfo = a.r === 'c' || !a.u || !!a.d;   // do we know what went wrong?
+      var missedTok = [], typedTok = null;
+      if (a.r !== 'c') {
+        if (!a.u) {
+          (a.m || []).forEach(function (w) { missedTok.push(norm(w, false)); });
+          (a.x || []).forEach(function (p) { missedTok.push(norm(p[0], false)); });
+        } else if (a.d) { typedTok = a.d.split(' '); }
+      }
+      // sentence types: only a mistake on a grammar word of that type (or no sign of its pattern in a far-off answer) counts
+      if (haveInfo) {
+        tags.forEach(function (t) {
+          var f = RX[t], o = types[t] || (types[t] = { n: 0, err: 0 }), bad = false;
+          o.n++;
+          if (a.r === 'c') return;
+          if (typedTok) bad = E.some(f) && !typedTok.some(f);
+          else bad = missedTok.some(f);
+          if (bad) o.err += a.r === 'a' ? 0.5 : 1;
+        });
+      }
+      // words: grammar words are left out here; they belong to the sentence types
+      if (a.u) return;
+      var missed = {};
       (a.m || []).forEach(function (w) { missed[norm(w, false)] = ''; });
       (a.x || []).forEach(function (p) { missed[norm(p[0], false)] = p[1]; });
-      Lk.forEach(function (k, j) {
+      E.forEach(function (k, j) {
+        if (tags.some(function (t) { return RX[t](k); })) return;
         var o = words[k] || (words[k] = { disp: Sd[j], seen: 0, miss: 0, typed: {} });
         o.seen++;
         if (Object.prototype.hasOwnProperty.call(missed, k)) {
           o.miss++;
-          var t = missed[k] || 'left out';
-          o.typed[t] = (o.typed[t] || 0) + 1;
+          var t2 = missed[k] || 'left out';
+          o.typed[t2] = (o.typed[t2] || 0) + 1;
         }
       });
     });
@@ -468,7 +533,7 @@
       var top = Object.keys(o.typed).sort(function (a, b) { return o.typed[b] - o.typed[a]; }).slice(0, 2);
       return { key: k, disp: o.disp, seen: o.seen, miss: o.miss, rate: o.miss / o.seen, score: (o.miss + 0.5) / (o.seen + 3), top: top };
     }).sort(function (a, b) { return b.score - a.score; }).slice(0, 10);
-    return { attempts: used, wordAttempts: wordAtt, types: typeRows, words: wordRows };
+    return { attempts: used, types: typeRows, words: wordRows };
   }
 
   function setFocus(f) {
@@ -521,8 +586,8 @@
     var box = $('weak-body');
     box.textContent = '';
     var A = analyse();
-    box.appendChild(el('p', 'hint', 'Based on ' + A.attempts + ' answers you have given in this browser. Each ranking needs a few attempts before something shows up.'));
-    var h1 = el('h2', null, 'Sentence types that cause you the most trouble');
+    box.appendChild(el('p', 'hint', 'Based on ' + A.attempts + ' answers you have given in this browser. A wrong verb form, particle, preposition or negative counts against the sentence type. A wrong or missing ordinary word (noun, adjective, verb) counts against that word.'));
+    var h1 = el('h2', null, 'Grammar: sentence types that cause you the most trouble');
     box.appendChild(h1);
     if (!A.types.length) {
       box.appendChild(el('p', 'empty', 'Not enough mistakes yet. Keep practising and this list will fill in.'));
@@ -530,13 +595,13 @@
       var ul = el('ol', 'wlist');
       A.types.forEach(function (r) {
         var pct = Math.round(r.rate * 100) + '%';
-        barRow(ul, TAG_LABELS[r.tag], pct, 'not right first time: ' + (Math.round(r.err * 10) / 10) + ' of ' + r.n + ' answers', function () {
+        barRow(ul, TAG_LABELS[r.tag], pct, 'grammar slips in ' + (Math.round(r.err * 10) / 10) + ' of ' + r.n + ' answers', function () {
           startFocus({ label: TAG_LABELS[r.tag], pool: ALL.filter(function (s) { return (s.tags || []).indexOf(r.tag) >= 0; }) });
         });
       });
       box.appendChild(ul);
     }
-    box.appendChild(el('h2', null, 'Words that cause you the most trouble'));
+    box.appendChild(el('h2', null, 'Vocabulary: words that cause you the most trouble'));
     if (!A.words.length) {
       box.appendChild(el('p', 'empty', 'No word has been missed often enough yet. A word needs at least 2 misses in 3 appearances.'));
     } else {
