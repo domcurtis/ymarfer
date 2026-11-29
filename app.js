@@ -544,7 +544,7 @@
       E.forEach(function (k, j) {
         var o = words[k] || (words[k] = { disp: Sd[j], seen: 0, miss: 0 });
         o.seen++;
-        if (marked[k] && !counted[k]) { o.miss++; counted[k] = true; }
+        if (marked[k] && !counted[k]) { o.miss++; counted[k] = true; o.ex = { en: s.english, cy: s.welsh[a.v] }; }
       });
     });
     var typeRows = Object.keys(types).filter(function (t) { return types[t].n >= 4 && TAG_LABELS[t]; }).map(function (t) {
@@ -553,7 +553,7 @@
     }).filter(function (r) { return r.err > 0; }).sort(function (a, b) { return b.score - a.score; }).slice(0, 10);
     var wordRows = Object.keys(words).filter(function (k) { return words[k].miss >= 1; }).map(function (k) {
       var o = words[k];
-      return { key: k, disp: o.disp, seen: o.seen, miss: o.miss, rate: o.miss / o.seen };
+      return { key: k, disp: o.disp, seen: o.seen, miss: o.miss, rate: o.miss / o.seen, ex: o.ex };
     }).sort(function (x, y) { return y.miss - x.miss || y.rate - x.rate; }).slice(0, 10);
     return { attempts: used, types: typeRows, words: wordRows };
   }
@@ -602,6 +602,7 @@
     bot.appendChild(b);
     li.appendChild(bot);
     list.appendChild(li);
+    return li;
   }
 
   function renderWeak() {
@@ -631,9 +632,20 @@
       A.words.forEach(function (r) {
         var pct = Math.round(r.rate * 100) + '%';
         var sub = 'marked as unknown ' + r.miss + (r.miss === 1 ? ' time' : ' times') + ' in ' + r.seen + (r.seen === 1 ? ' appearance' : ' appearances');
-        barRow(ul2, r.disp, pct, sub, function () {
+        var li2 = barRow(ul2, r.disp, pct, sub, function () {
           startFocus({ label: 'sentences with “' + r.disp + '”', pool: sentencesWithWord(r.key) });
         });
+        if (r.ex) {
+          var ex = el('div', 'wex');
+          ex.appendChild(el('span', null, r.ex.en));
+          var cy = el('span', 'wcy');
+          r.ex.cy.split(/\s+/).forEach(function (raw, i) {
+            if (i) cy.appendChild(document.createTextNode(' '));
+            if (norm(raw, false) === r.key) cy.appendChild(el('mark', null, raw)); else cy.appendChild(document.createTextNode(raw));
+          });
+          ex.appendChild(cy);
+          li2.insertBefore(ex, li2.lastChild);
+        }
       });
       box.appendChild(ul2);
     }
