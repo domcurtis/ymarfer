@@ -146,6 +146,10 @@
   .wbot { display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap; }
   .wsub { color: var(--muted); font-size: 14px; overflow-wrap: anywhere; min-width: 0; }
   .btn.small { padding: 5px 12px; font-size: 14px; }
+  .wordpick { display: flex; flex-wrap: wrap; gap: 6px; }
+  .wchip { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 4px 10px; font-size: 17px; cursor: pointer; }
+  .wchip:hover { border-color: var(--accent); }
+  .wchip[aria-pressed="true"] { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); font-weight: 600; }
   .empty { color: var(--muted); text-align: center; padding: 24px 0; }
 
   @media (prefers-reduced-motion: no-preference) {

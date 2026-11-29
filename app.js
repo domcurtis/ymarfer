@@ -239,6 +239,32 @@
     $('btn-next').focus({ preventScroll: true });
   }
 
+  // After an answer is shown the learner taps the words they did not know; those words feed the vocabulary list.
+  function wordPicker(variantText) {
+    var row = el('div', 'row');
+    row.appendChild(el('span', 'k', 'Tap any words you did not know'));
+    var wrap = el('div', 'wordpick');
+    var seen = {};
+    wordsOf(variantText, true).forEach(function (w) {
+      if (seen[w]) return; seen[w] = true;
+      var b = el('button', 'wchip', w); b.type = 'button';
+      var on = !!(lastAttempt && lastAttempt.w && lastAttempt.w.indexOf(w) >= 0);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.addEventListener('click', function () {
+        if (!lastAttempt) return;
+        var list = lastAttempt.w || (lastAttempt.w = []);
+        var at = list.indexOf(w);
+        if (at >= 0) { list.splice(at, 1); b.setAttribute('aria-pressed', 'false'); }
+        else { list.push(w); b.setAttribute('aria-pressed', 'true'); }
+        if (!list.length) delete lastAttempt.w;
+        persistLog();
+      });
+      wrap.appendChild(b);
+    });
+    row.appendChild(wrap);
+    return row;
+  }
+
   function renderFeedback() {
     var fb = $('feedback');
     fb.textContent = '';
@@ -260,6 +286,8 @@
       var r = el('div', 'row'); r.appendChild(el('span', 'k', j.kind === 'correct' ? 'Your answer matched' : 'Accepted answer'));
       r.appendChild(el('span', 'v', s.welsh[j.closest])); box.appendChild(r);
     }
+
+    box.appendChild(wordPicker(s.welsh[j.closest]));
 
     if (s.welsh.length > 1) {
       var det = el('details');
@@ -298,6 +326,7 @@
     var ul = el('ul', 'accepted');
     current.welsh.forEach(function (w) { ul.appendChild(el('li', null, w)); });
     det.appendChild(ul); box.appendChild(det);
+    box.insertBefore(wordPicker(current.welsh[judged.closest]), det);
     $('feedback').appendChild(box);
     $('btn-override').hidden = true;
     $('btn-next').focus({ preventScroll: true });
@@ -508,31 +537,24 @@
           if (bad) o.err += a.r === 'a' ? 0.5 : 1;
         });
       }
-      // words: grammar words are left out here; they belong to the sentence types
-      if (a.u) return;
-      var missed = {};
-      (a.m || []).forEach(function (w) { missed[norm(w, false)] = ''; });
-      (a.x || []).forEach(function (p) { missed[norm(p[0], false)] = p[1]; });
+      // words: the ones the learner marked as unknown after seeing the answer
+      var marked = {};
+      (a.w || []).forEach(function (w) { marked[norm(w, false)] = true; });
+      var counted = {};
       E.forEach(function (k, j) {
-        if (tags.some(function (t) { return RX[t](k); })) return;
-        var o = words[k] || (words[k] = { disp: Sd[j], seen: 0, miss: 0, typed: {} });
+        var o = words[k] || (words[k] = { disp: Sd[j], seen: 0, miss: 0 });
         o.seen++;
-        if (Object.prototype.hasOwnProperty.call(missed, k)) {
-          o.miss++;
-          var t2 = missed[k] || 'left out';
-          o.typed[t2] = (o.typed[t2] || 0) + 1;
-        }
+        if (marked[k] && !counted[k]) { o.miss++; counted[k] = true; }
       });
     });
     var typeRows = Object.keys(types).filter(function (t) { return types[t].n >= 4 && TAG_LABELS[t]; }).map(function (t) {
       var o = types[t];
       return { tag: t, n: o.n, err: o.err, rate: o.err / o.n, score: (o.err + 1) / (o.n + 4) };
     }).filter(function (r) { return r.err > 0; }).sort(function (a, b) { return b.score - a.score; }).slice(0, 10);
-    var wordRows = Object.keys(words).filter(function (k) { return words[k].seen >= 3 && words[k].miss >= 2; }).map(function (k) {
+    var wordRows = Object.keys(words).filter(function (k) { return words[k].miss >= 1; }).map(function (k) {
       var o = words[k];
-      var top = Object.keys(o.typed).sort(function (a, b) { return o.typed[b] - o.typed[a]; }).slice(0, 2);
-      return { key: k, disp: o.disp, seen: o.seen, miss: o.miss, rate: o.miss / o.seen, score: (o.miss + 0.5) / (o.seen + 3), top: top };
-    }).sort(function (a, b) { return b.score - a.score; }).slice(0, 10);
+      return { key: k, disp: o.disp, seen: o.seen, miss: o.miss, rate: o.miss / o.seen };
+    }).sort(function (x, y) { return y.miss - x.miss || y.rate - x.rate; }).slice(0, 10);
     return { attempts: used, types: typeRows, words: wordRows };
   }
 
@@ -586,7 +608,7 @@
     var box = $('weak-body');
     box.textContent = '';
     var A = analyse();
-    box.appendChild(el('p', 'hint', 'Based on ' + A.attempts + ' answers you have given in this browser. A wrong verb form, particle, preposition or negative counts against the sentence type. A wrong or missing ordinary word (noun, adjective, verb) counts against that word.'));
+    box.appendChild(el('p', 'hint', 'Based on ' + A.attempts + ' answers you have given in this browser. A wrong verb form, particle, preposition or negative counts against the sentence type. Vocabulary comes from the words you tap as unknown after an answer.'));
     var h1 = el('h2', null, 'Grammar: sentence types that cause you the most trouble');
     box.appendChild(h1);
     if (!A.types.length) {
@@ -601,14 +623,14 @@
       });
       box.appendChild(ul);
     }
-    box.appendChild(el('h2', null, 'Vocabulary: words that cause you the most trouble'));
+    box.appendChild(el('h2', null, 'Vocabulary: words you marked as unknown'));
     if (!A.words.length) {
-      box.appendChild(el('p', 'empty', 'No word has been missed often enough yet. A word needs at least 2 misses in 3 appearances.'));
+      box.appendChild(el('p', 'empty', 'No words marked yet. After each answer, tap the words you did not know and they will be collected here.'));
     } else {
       var ul2 = el('ol', 'wlist');
       A.words.forEach(function (r) {
         var pct = Math.round(r.rate * 100) + '%';
-        var sub = 'missed ' + r.miss + ' of ' + r.seen + ' times' + (r.top.length ? '; you wrote: ' + r.top.join(', ') : '');
+        var sub = 'marked as unknown ' + r.miss + (r.miss === 1 ? ' time' : ' times') + ' in ' + r.seen + (r.seen === 1 ? ' appearance' : ' appearances');
         barRow(ul2, r.disp, pct, sub, function () {
           startFocus({ label: 'sentences with “' + r.disp + '”', pool: sentencesWithWord(r.key) });
         });
