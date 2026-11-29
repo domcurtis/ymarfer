@@ -25,7 +25,7 @@
       "variant_notes": "optional label per translation, e.g. synthetic / periphrastic / more formal",
       "track": "TI = use informal 'ti'; CHI = use formal/plural 'chi'",
       "needs_review": "extraction was uncertain for this sentence (garbled source)",
-      "hint": "optional instruction from the teacher about how to build the Welsh answer",
+      "hint": "exercise instruction from the teacher's email (e.g. register, required structure)",
       "tags": "grammar tags, main verb form first; see meta.tags for definitions"
     },
     "tags": {
@@ -17345,7 +17345,8 @@
       ],
       "tags": [
         "future-short"
-      ]
+      ],
+      "hint": "Use the periphrastic \"willing\" future (wna i, nei di...), not bydd-."
     },
     {
       "id": 913,
@@ -17407,7 +17408,8 @@
       "tags": [
         "future-short",
         "mi-fe"
-      ]
+      ],
+      "hint": "Use the non-neutral (promising) future, not bydd-."
     },
     {
       "id": 915,
@@ -19284,7 +19286,8 @@
       ],
       "tags": [
         "future-short"
-      ]
+      ],
+      "hint": "Use the periphrastic \"willing\" future (wna i, nei di...), not bydd-."
     },
     {
       "id": 1019,
@@ -19653,7 +19656,8 @@
         "future-short",
         "negative",
         "present-continuous"
-      ]
+      ],
+      "hint": "Use the periphrastic \"willing\" future (wna i, nei di...), not bydd-."
     },
     {
       "id": 1037,
@@ -20097,7 +20101,8 @@
         "future-short",
         "negative",
         "question"
-      ]
+      ],
+      "hint": "Use the periphrastic \"willing\" future (wna i, nei di...), not bydd-."
     },
     {
       "id": 1058,
@@ -20450,7 +20455,8 @@
       "tags": [
         "future-short",
         "question"
-      ]
+      ],
+      "hint": "Use the periphrastic \"willing\" future (wna i, nei di...), not bydd-."
     },
     {
       "id": 1074,
@@ -21158,7 +21164,8 @@
       "tags": [
         "past-short",
         "bod-clause"
-      ]
+      ],
+      "hint": "News Welsh (formal, no colloquial or spoken variants). Start with: Dywedodd"
     },
     {
       "id": 1108,
@@ -21601,7 +21608,8 @@
         "future-short",
         "imperative",
         "mi-fe"
-      ]
+      ],
+      "hint": "Use the periphrastic \"willing\" future (wna i, nei di...), not bydd-."
     },
     {
       "id": 1131,
@@ -21625,7 +21633,8 @@
         "future-short",
         "imperative",
         "mi-fe"
-      ]
+      ],
+      "hint": "Use the periphrastic \"willing\" future (wna i, nei di...), not bydd-."
     },
     {
       "id": 1132,
@@ -21648,7 +21657,8 @@
         "future-short",
         "imperative",
         "mi-fe"
-      ]
+      ],
+      "hint": "Use the periphrastic \"willing\" future (wna i, nei di...), not bydd-."
     },
     {
       "id": 1133,
@@ -21669,7 +21679,8 @@
         "future-short",
         "imperative",
         "mi-fe"
-      ]
+      ],
+      "hint": "Use the periphrastic \"willing\" future (wna i, nei di...), not bydd-."
     },
     {
       "id": 1134,
@@ -21690,7 +21701,8 @@
         "future-short",
         "imperative",
         "mi-fe"
-      ]
+      ],
+      "hint": "Use the periphrastic \"willing\" future (wna i, nei di...), not bydd-."
     },
     {
       "id": 1135,
@@ -21713,7 +21725,8 @@
         "future-short",
         "imperative",
         "mi-fe"
-      ]
+      ],
+      "hint": "Use the periphrastic \"willing\" future (wna i, nei di...), not bydd-."
     },
     {
       "id": 1136,
@@ -21736,7 +21749,8 @@
         "future-short",
         "imperative",
         "mi-fe"
-      ]
+      ],
+      "hint": "Use the periphrastic \"willing\" future (wna i, nei di...), not bydd-."
     },
     {
       "id": 1137,
@@ -21759,7 +21773,8 @@
         "future-short",
         "imperative",
         "mi-fe"
-      ]
+      ],
+      "hint": "Use the periphrastic \"willing\" future (wna i, nei di...), not bydd-."
     },
     {
       "id": 1138,
@@ -21780,7 +21795,8 @@
         "future-short",
         "imperative",
         "mi-fe"
-      ]
+      ],
+      "hint": "Use the periphrastic \"willing\" future (wna i, nei di...), not bydd-."
     },
     {
       "id": 1139,
@@ -21802,7 +21818,8 @@
         "future-short",
         "imperative",
         "mi-fe"
-      ]
+      ],
+      "hint": "Use the periphrastic \"willing\" future (wna i, nei di...), not bydd-."
     },
     {
       "id": 1140,
@@ -23865,7 +23882,8 @@
         "perfect",
         "negative",
         "question"
-      ]
+      ],
+      "hint": "Meaning: the person has never tried it in their life."
     },
     {
       "id": 1242,
@@ -24050,7 +24068,8 @@
       "tags": [
         "present-continuous",
         "negative"
-      ]
+      ],
+      "hint": "Meaning: a habit; the person has not necessarily never tried it."
     },
     {
       "id": 1251,
@@ -24084,7 +24103,8 @@
       "tags": [
         "question",
         "mi-fe"
-      ]
+      ],
+      "hint": "Use the North Walian (standard) question tags."
     },
     {
       "id": 1253,
@@ -24879,7 +24899,8 @@
         "present-continuous",
         "question",
         "short-answer"
-      ]
+      ],
+      "hint": "Start your Welsh with the emphasised element. Don't translate the bracketed words."
     },
     {
       "id": 1292,
@@ -24896,7 +24917,8 @@
         "present-continuous",
         "question",
         "short-answer"
-      ]
+      ],
+      "hint": "Start your Welsh with the emphasised element. Don't translate the bracketed words."
     },
     {
       "id": 1293,
@@ -25148,7 +25170,8 @@
         "passive",
         "bod-clause",
         "perfect"
-      ]
+      ],
+      "hint": "News Welsh (formal, no colloquial or spoken variants). Start with: Credir"
     },
     {
       "id": 1307,
@@ -25193,7 +25216,8 @@
       "tags": [
         "past-short",
         "past-wnes"
-      ]
+      ],
+      "hint": "Start your Welsh with the emphasised element. Don't translate the bracketed words."
     },
     {
       "id": 1309,
@@ -25252,7 +25276,8 @@
       "needs_review": true,
       "tags": [
         "past-irregular"
-      ]
+      ],
+      "hint": "Start your Welsh with the emphasised element. Don't translate the bracketed words."
     },
     {
       "id": 1311,
@@ -25294,7 +25319,8 @@
       ],
       "tags": [
         "negative"
-      ]
+      ],
+      "hint": "Start your Welsh with the emphasised element. Don't translate the bracketed words."
     },
     {
       "id": 1313,
@@ -25332,7 +25358,8 @@
       ],
       "tags": [
         "bod-future"
-      ]
+      ],
+      "hint": "Start your Welsh with the emphasised element. Don't translate the bracketed words."
     },
     {
       "id": 1315,
@@ -25384,7 +25411,8 @@
         "bod-present",
         "question",
         "short-answer"
-      ]
+      ],
+      "hint": "Use the North Walian (standard) question tags."
     },
     {
       "id": 1318,
@@ -25520,7 +25548,8 @@
       "tags": [
         "future-short",
         "comparative"
-      ]
+      ],
+      "hint": "News Welsh (formal, no colloquial or spoken variants). Start with: Daw"
     },
     {
       "id": 1326,
@@ -25663,7 +25692,8 @@
         "mi-fe",
         "question",
         "short-answer"
-      ]
+      ],
+      "hint": "Use the North Walian (standard) question tags."
     },
     {
       "id": 1333,
@@ -25864,7 +25894,8 @@
         "past-irregular",
         "passive",
         "mi-fe"
-      ]
+      ],
+      "hint": "Give two answers: the passive with cael, and the -wyd ending."
     },
     {
       "id": 1342,
@@ -26324,7 +26355,8 @@
       "tags": [
         "past-irregular",
         "passive"
-      ]
+      ],
+      "hint": "Give two answers: the passive with cael, and the -wyd ending."
     },
     {
       "id": 1364,
@@ -26353,7 +26385,8 @@
         "past-irregular",
         "passive",
         "mi-fe"
-      ]
+      ],
+      "hint": "Give two answers: the passive with cael, and the -wyd ending."
     },
     {
       "id": 1365,
@@ -26385,7 +26418,8 @@
         "bod-present",
         "question",
         "short-answer"
-      ]
+      ],
+      "hint": "Use the North Walian (standard) question tags."
     },
     {
       "id": 1367,
@@ -26399,7 +26433,8 @@
       ],
       "tags": [
         "bod-past"
-      ]
+      ],
+      "hint": "News Welsh (formal, no colloquial or spoken variants). Start with: Bu"
     },
     {
       "id": 1368,
@@ -26838,7 +26873,8 @@
         "present-continuous",
         "question",
         "short-answer"
-      ]
+      ],
+      "hint": "Use the North Walian (standard) question tags."
     },
     {
       "id": 1393,
@@ -27299,7 +27335,8 @@
       ],
       "tags": [
         "passive"
-      ]
+      ],
+      "hint": "News Welsh (formal, no colloquial or spoken variants). Start with: Aethpwyd"
     },
     {
       "id": 1418,
@@ -27337,7 +27374,8 @@
         "passive",
         "question",
         "short-answer"
-      ]
+      ],
+      "hint": "Start your Welsh with the emphasised element. Don't translate the bracketed words."
     },
     {
       "id": 1420,
@@ -27356,7 +27394,8 @@
         "imperfect-continuous",
         "question",
         "short-answer"
-      ]
+      ],
+      "hint": "Start your Welsh with the emphasised element. Don't translate the bracketed words."
     },
     {
       "id": 1421,
@@ -27508,7 +27547,8 @@
         "passive",
         "question",
         "short-answer"
-      ]
+      ],
+      "hint": "Give two answers: the passive with cael, and the -wyd ending."
     },
     {
       "id": 1428,
@@ -28358,7 +28398,8 @@
         "past-irregular",
         "passive",
         "question"
-      ]
+      ],
+      "hint": "Give two answers: the passive with cael, and the -wyd ending."
     },
     {
       "id": 1469,
@@ -29092,7 +29133,8 @@
       ],
       "tags": [
         "passive"
-      ]
+      ],
+      "hint": "Use the impersonal endings (-wyd, -id, -ir, -er), not the passive with cael."
     },
     {
       "id": 1507,
@@ -29217,7 +29259,8 @@
         "present-continuous",
         "question",
         "short-answer"
-      ]
+      ],
+      "hint": "Use emphasis on the verb-noun to convey \"just / only\"."
     },
     {
       "id": 1514,
@@ -29387,7 +29430,8 @@
       ],
       "tags": [
         "passive"
-      ]
+      ],
+      "hint": "Use the impersonal endings (-wyd, -id, -ir, -er), not the passive with cael."
     },
     {
       "id": 1522,
@@ -29424,7 +29468,8 @@
         "bod-past",
         "question",
         "short-answer"
-      ]
+      ],
+      "hint": "Use the simple past of bod (bues i, buodd...)."
     },
     {
       "id": 1524,
@@ -29476,7 +29521,8 @@
         "bod-past",
         "bod-imperfect",
         "question"
-      ]
+      ],
+      "hint": "Use the simple past of bod (bues i, buodd...)."
     },
     {
       "id": 1526,
@@ -29493,7 +29539,8 @@
         "bod-imperfect",
         "question",
         "short-answer"
-      ]
+      ],
+      "hint": "Use the simple past of bod (bues i, buodd...)."
     },
     {
       "id": 1527,
@@ -29683,7 +29730,8 @@
       "tags": [
         "imperative",
         "negative"
-      ]
+      ],
+      "hint": "Apply all mutations, even those often dropped in spoken Welsh."
     },
     {
       "id": 1535,
@@ -29757,7 +29805,8 @@
       ],
       "tags": [
         "passive"
-      ]
+      ],
+      "hint": "Use the impersonal endings (-wyd, -id, -ir, -er), not the passive with cael."
     },
     {
       "id": 1539,
@@ -29812,7 +29861,8 @@
       ],
       "tags": [
         "passive"
-      ]
+      ],
+      "hint": "Use the impersonal endings (-wyd, -id, -ir, -er), not the passive with cael."
     },
     {
       "id": 1542,
@@ -29886,7 +29936,8 @@
         "perfect",
         "question",
         "short-answer"
-      ]
+      ],
+      "hint": "Use emphasis on the verb-noun to convey \"just / only\"."
     },
     {
       "id": 1546,
@@ -30755,7 +30806,8 @@
       "tags": [
         "bod-present",
         "conj-prep"
-      ]
+      ],
+      "hint": "Use the word llond in your answer."
     },
     {
       "id": 1591,
@@ -31051,7 +31103,8 @@
       ],
       "tags": [
         "bod-past"
-      ]
+      ],
+      "hint": "Use the simple past of bod (bues i, buodd...)."
     },
     {
       "id": 1606,
@@ -31066,7 +31119,8 @@
       "tags": [
         "bod-present",
         "conj-prep"
-      ]
+      ],
+      "hint": "Apply all mutations, even those often dropped in spoken Welsh."
     },
     {
       "id": 1607,
@@ -31202,7 +31256,8 @@
       "tags": [
         "perfect",
         "bod-clause"
-      ]
+      ],
+      "hint": "Use the word llond in your answer."
     },
     {
       "id": 1612,
@@ -31422,7 +31477,8 @@
       "tags": [
         "bod-future",
         "bod-present"
-      ]
+      ],
+      "hint": "Use the word llond in your answer."
     },
     {
       "id": 1621,
@@ -31479,7 +31535,8 @@
         "perfect",
         "bod-future",
         "question"
-      ]
+      ],
+      "hint": "Use the word llond in your answer."
     },
     {
       "id": 1624,
@@ -31742,7 +31799,8 @@
       ],
       "tags": [
         "passive"
-      ]
+      ],
+      "hint": "Use the impersonal endings (-wyd, -id, -ir, -er), not the passive with cael."
     },
     {
       "id": 1638,
@@ -31766,7 +31824,8 @@
         "bod-imperfect",
         "bod-past",
         "mi-fe"
-      ]
+      ],
+      "hint": "Use the simple past of bod (bues i, buodd...)."
     },
     {
       "id": 1639,
@@ -31805,7 +31864,8 @@
       ],
       "tags": [
         "negative"
-      ]
+      ],
+      "hint": "Apply all mutations, even those often dropped in spoken Welsh."
     },
     {
       "id": 1641,
@@ -31836,7 +31896,8 @@
       ],
       "tags": [
         "imperative"
-      ]
+      ],
+      "hint": "Use the impersonal endings (-wyd, -id, -ir, -er), not the passive with cael."
     },
     {
       "id": 1643,
@@ -31936,7 +31997,8 @@
       ],
       "tags": [
         "bod-imperfect"
-      ]
+      ],
+      "hint": "Use the word llond in your answer."
     },
     {
       "id": 1648,
@@ -32086,7 +32148,8 @@
       ],
       "tags": [
         "passive"
-      ]
+      ],
+      "hint": "Use the impersonal endings (-wyd, -id, -ir, -er), not the passive with cael."
     },
     {
       "id": 1656,
@@ -32554,7 +32617,8 @@
       ],
       "tags": [
         "passive"
-      ]
+      ],
+      "hint": "Use the impersonal endings (-wyd, -id, -ir, -er), not the passive with cael."
     },
     {
       "id": 1679,
@@ -32653,7 +32717,8 @@
         "bod-past",
         "negative",
         "relative"
-      ]
+      ],
+      "hint": "Use the simple past of bod (bues i, buodd...)."
     },
     {
       "id": 1684,
@@ -32796,7 +32861,8 @@
       ],
       "tags": [
         "passive"
-      ]
+      ],
+      "hint": "Use the impersonal endings (-wyd, -id, -ir, -er), not the passive with cael."
     },
     {
       "id": 1691,
@@ -32972,7 +33038,8 @@
       "tags": [
         "past-short",
         "past-wnes"
-      ]
+      ],
+      "hint": "Apply all mutations, even those often dropped in spoken Welsh."
     },
     {
       "id": 1700,
@@ -33326,7 +33393,8 @@
       ],
       "tags": [
         "bod-past"
-      ]
+      ],
+      "hint": "Use the simple past of bod (bues i, buodd...)."
     },
     {
       "id": 1716,
@@ -33399,7 +33467,8 @@
       "tags": [
         "bod-past",
         "mi-fe"
-      ]
+      ],
+      "hint": "Use the simple past of bod (bues i, buodd...)."
     },
     {
       "id": 1720,
@@ -33744,7 +33813,8 @@
         "past-irregular",
         "question",
         "short-answer"
-      ]
+      ],
+      "hint": "Apply all mutations, even those often dropped in spoken Welsh."
     },
     {
       "id": 1734,
@@ -33937,7 +34007,8 @@
         "short-answer",
         "bod-past",
         "mi-fe"
-      ]
+      ],
+      "hint": "Use the simple past of bod (bues i, buodd...)."
     },
     {
       "id": 1743,
@@ -34082,7 +34153,8 @@
         "question",
         "short-answer",
         "bod-past"
-      ]
+      ],
+      "hint": "Use the simple past of bod (bues i, buodd...)."
     },
     {
       "id": 1750,
@@ -34275,7 +34347,8 @@
       "tags": [
         "passive",
         "question"
-      ]
+      ],
+      "hint": "Use the impersonal endings (-wyd, -id, -ir, -er), not the passive with cael."
     },
     {
       "id": 1760,
@@ -35269,7 +35342,8 @@
       "tags": [
         "bod-future",
         "bod-habitual"
-      ]
+      ],
+      "hint": "Use the habitual present of bod (bydda, byddi...)."
     },
     {
       "id": 1807,
@@ -35887,7 +35961,8 @@
         "bod-future",
         "bod-habitual",
         "negative"
-      ]
+      ],
+      "hint": "Use the habitual present of bod (bydda, byddi...)."
     },
     {
       "id": 1835,
@@ -36148,7 +36223,8 @@
         "bod-future",
         "bod-habitual",
         "negative"
-      ]
+      ],
+      "hint": "Use the habitual present of bod (bydda, byddi...)."
     },
     {
       "id": 1846,
@@ -36341,7 +36417,8 @@
         "passive",
         "mi-fe",
         "bod-present"
-      ]
+      ],
+      "hint": "Use hwnnw / honno / hynny for \"that\"."
     },
     {
       "id": 1854,
@@ -36667,7 +36744,8 @@
         "question",
         "short-answer",
         "conj-prep"
-      ]
+      ],
+      "hint": "Educated, near-literary Welsh: no periphrastic or relaxed forms."
     },
     {
       "id": 1868,
@@ -37129,7 +37207,8 @@
         "present-continuous",
         "bod-future",
         "negative"
-      ]
+      ],
+      "hint": "Use the habitual present of bod (bydda, byddi...)."
     },
     {
       "id": 1889,
@@ -37219,7 +37298,8 @@
         "past-irregular",
         "question",
         "relative"
-      ]
+      ],
+      "hint": "Educated, near-literary Welsh: no periphrastic or relaxed forms."
     },
     {
       "id": 1893,
@@ -37569,7 +37649,8 @@
         "bod-imperfect",
         "past-short",
         "mi-fe"
-      ]
+      ],
+      "hint": "Use hwnnw / honno / hynny for \"that\"."
     },
     {
       "id": 1911,
@@ -37622,7 +37703,8 @@
       "tags": [
         "bod-present",
         "bod-future"
-      ]
+      ],
+      "hint": "Use hwnnw / honno / hynny for \"that\"."
     },
     {
       "id": 1914,
@@ -37841,7 +37923,8 @@
         "present-continuous",
         "past-short",
         "relative"
-      ]
+      ],
+      "hint": "Educated, near-literary Welsh: no periphrastic or relaxed forms."
     },
     {
       "id": 1925,
@@ -38008,7 +38091,8 @@
         "past-short",
         "relative",
         "conj-prep"
-      ]
+      ],
+      "hint": "Educated, near-literary Welsh: no periphrastic or relaxed forms."
     },
     {
       "id": 1934,
@@ -38548,7 +38632,8 @@
       "tags": [
         "bod-present",
         "present-continuous"
-      ]
+      ],
+      "hint": "Use hwnnw / honno / hynny for \"that\"."
     },
     {
       "id": 1960,
@@ -38567,7 +38652,8 @@
         "bod-present",
         "comparative",
         "question"
-      ]
+      ],
+      "hint": "Use hwnnw / honno / hynny for \"that\"."
     },
     {
       "id": 1961,
@@ -39120,7 +39206,8 @@
         "short-answer",
         "relative",
         "conj-prep"
-      ]
+      ],
+      "hint": "Educated, near-literary Welsh: no periphrastic or relaxed forms."
     },
     {
       "id": 1987,
@@ -39141,7 +39228,8 @@
         "bod-future",
         "bod-habitual",
         "question"
-      ]
+      ],
+      "hint": "Use the habitual present of bod (bydda, byddi...)."
     },
     {
       "id": 1988,
@@ -39994,7 +40082,8 @@
       ],
       "tags": [
         "present-continuous"
-      ]
+      ],
+      "hint": "Use the conjunctive (contrasting) pronouns."
     },
     {
       "id": 2027,
@@ -40119,7 +40208,8 @@
       "tags": [
         "passive",
         "question"
-      ]
+      ],
+      "hint": "Use the impersonal endings (-wyd, -id, -ir, -er), not the passive with cael."
     },
     {
       "id": 2034,
@@ -40134,7 +40224,8 @@
       "tags": [
         "passive",
         "question"
-      ]
+      ],
+      "hint": "Use the impersonal endings (-wyd, -id, -ir, -er), not the passive with cael."
     },
     {
       "id": 2035,
@@ -40151,7 +40242,8 @@
         "imperative",
         "bod-present",
         "comparative"
-      ]
+      ],
+      "hint": "Use the impersonal endings (-wyd, -id, -ir, -er), not the passive with cael."
     },
     {
       "id": 2036,
@@ -40168,7 +40260,8 @@
       ],
       "tags": [
         "present-continuous"
-      ]
+      ],
+      "hint": "Use the conjunctive (contrasting) pronouns."
     },
     {
       "id": 2037,
@@ -40184,7 +40277,8 @@
         "passive",
         "question",
         "short-answer"
-      ]
+      ],
+      "hint": "Use the impersonal endings (-wyd, -id, -ir, -er), not the passive with cael."
     },
     {
       "id": 2038,
@@ -40223,7 +40317,8 @@
         "present-continuous",
         "relative",
         "conj-prep"
-      ]
+      ],
+      "hint": "Use the \"i\" structure (not bod / wedi) for the simple past in the main clause."
     },
     {
       "id": 2040,
@@ -40288,7 +40383,8 @@
         "question",
         "conj-prep",
         "past-short"
-      ]
+      ],
+      "hint": "Use verbal particles and synthetic (inflected) forms."
     },
     {
       "id": 2043,
@@ -40335,7 +40431,8 @@
         "comparative",
         "relative",
         "conj-prep"
-      ]
+      ],
+      "hint": "Use verbal particles and synthetic (inflected) forms."
     },
     {
       "id": 2045,
@@ -40373,7 +40470,8 @@
         "relative",
         "passive",
         "conj-prep"
-      ]
+      ],
+      "hint": "Use the \"i\" structure (not bod / wedi) for the simple past in the main clause."
     },
     {
       "id": 2047,
@@ -40394,7 +40492,8 @@
         "present-continuous",
         "relative",
         "conj-prep"
-      ]
+      ],
+      "hint": "Use the \"i\" structure (not bod / wedi) for the simple past in the main clause."
     },
     {
       "id": 2048,
@@ -40426,7 +40525,8 @@
       ],
       "tags": [
         "passive"
-      ]
+      ],
+      "hint": "Use the impersonal endings (-wyd, -id, -ir, -er), not the passive with cael."
     },
     {
       "id": 2050,
@@ -40505,7 +40605,8 @@
         "relative",
         "conj-prep",
         "passive"
-      ]
+      ],
+      "hint": "Use the \"i\" structure (not bod / wedi) for the simple past in the main clause."
     },
     {
       "id": 2054,
@@ -40582,7 +40683,8 @@
         "perfect",
         "relative",
         "conj-prep"
-      ]
+      ],
+      "hint": "Use the \"i\" structure (not bod / wedi) for the simple past in the main clause."
     },
     {
       "id": 2058,
@@ -40659,7 +40761,8 @@
       "tags": [
         "imperative",
         "bod-future"
-      ]
+      ],
+      "hint": "Use the conjunctive (contrasting) pronouns."
     },
     {
       "id": 2062,
@@ -40760,7 +40863,8 @@
       "tags": [
         "imperative",
         "perfect"
-      ]
+      ],
+      "hint": "Use the conjunctive (contrasting) pronouns."
     },
     {
       "id": 2068,
@@ -40845,7 +40949,8 @@
       "tags": [
         "present-continuous",
         "perfect"
-      ]
+      ],
+      "hint": "Use the conjunctive (contrasting) pronouns."
     }
   ]
 }
