@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ymarfer Cymraeg</title>
+<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&display=swap">
@@ -129,6 +130,22 @@
   .foot { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; color: var(--muted); font-size: 14px; }
   .foot label { display: inline-flex; gap: 8px; align-items: center; cursor: pointer; }
   .foot input { width: 18px; height: 18px; accent-color: var(--accent); }
+  .weakbtn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .focus { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; background: var(--accent-soft); color: var(--ink); border-radius: 10px; padding: 10px 14px; }
+  .focus .count { color: var(--muted); font-size: 14px; }
+  .focus .link { margin-left: auto; }
+  #weak h2 { margin: 18px 0 8px; font: 700 18px/1.25 var(--font-display); }
+  .wtitle { margin: 0; font: 700 22px/1.2 var(--font-display); }
+  ol.wlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+  .wrow { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+  .wtop { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+  .wname { font-weight: 600; overflow-wrap: anywhere; }
+  .wpct { font: 600 16px var(--font-display); font-variant-numeric: tabular-nums; color: var(--bad); }
+  .bar { height: 8px; background: var(--bg); border-radius: 99px; overflow: hidden; border: 1px solid var(--line); }
+  .bar span { display: block; height: 100%; background: var(--bad); border-radius: 99px; }
+  .wbot { display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .wsub { color: var(--muted); font-size: 14px; overflow-wrap: anywhere; min-width: 0; }
+  .btn.small { padding: 5px 12px; font-size: 14px; }
   .empty { color: var(--muted); text-align: center; padding: 24px 0; }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -136,7 +153,7 @@
     @keyframes pop { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
   }
 </style>
-<style>:root{color-scheme:light dark}body{margin:0}</style>
+
 </head>
 <body>
 <div class="app">
@@ -145,6 +162,7 @@
       <h1>Ymarfer Cymraeg</h1>
       <p>Translate the English sentence into Welsh.</p>
     </div>
+    <button class="btn weakbtn" id="btn-weak" type="button" aria-pressed="false">My weak spots</button>
     <dl class="stats" aria-label="Progress">
       <div><dt>This session</dt><dd id="st-score">0 / 0</dd></div>
       <div><dt>Streak</dt><dd id="st-streak">0</dd></div>
@@ -153,6 +171,13 @@
   </header>
 
   <section class="levels" id="levels" aria-label="Levels to practise"></section>
+
+  <div class="focus" id="focus" hidden></div>
+
+  <section class="card" id="weak" hidden aria-label="My weak spots">
+    <div class="actions"><h1 class="wtitle">My weak spots</h1><span class="spacer"></span><button class="link" id="btn-weak-close" type="button">Back to practice</button></div>
+    <div id="weak-body"></div>
+  </section>
 
   <main class="card" id="card">
     <div class="meta" id="meta"></div>

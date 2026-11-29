@@ -20,6 +20,15 @@
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ levels: settings.levels, strict: settings.strict, progress: progress })); } catch (e) { /* ignore */ }
   }
 
+  // Attempt log for the "My weak spots" analysis (kept separately from progress).
+  var LOG_KEY = 'ymarfer.log.v1';
+  var log = [];
+  try { log = JSON.parse(localStorage.getItem(LOG_KEY) || '[]') || []; } catch (e) { log = []; }
+  function persistLog() {
+    if (log.length > 6000) log = log.slice(-6000);
+    try { localStorage.setItem(LOG_KEY, JSON.stringify(log)); } catch (e) { /* ignore */ }
+  }
+
   // ---------- helpers ----------
   var $ = function (id) { return document.getElementById(id); };
   function el(tag, cls, text) {
@@ -99,10 +108,10 @@
   }
 
   // ---------- state ----------
-  var current = null, state = 'ask', judged = null, recent = [];
+  var current = null, state = 'ask', judged = null, recent = [], focus = null, lastAttempt = null;
   var session = { answered: 0, correct: 0, streak: 0 };
 
-  function pool() { return ALL.filter(function (s) { return settings.levels.indexOf(s.level) >= 0; }); }
+  function pool() { if (focus) return focus.pool; return ALL.filter(function (s) { return settings.levels.indexOf(s.level) >= 0; }); }
   function weight(s) {
     var p = progress[keyOf(s)];
     if (!p) return 3;
@@ -194,7 +203,8 @@
   }
 
   // ---------- judging ----------
-  function record(correct) {
+  function record(correct, attempt) {
+    if (attempt) { log.push(attempt); lastAttempt = attempt; persistLog(); }
     var k = keyOf(current);
     var p = progress[k] || (progress[k] = { c: 0, w: 0, s: 0 });
     if (correct) { p.c++; p.s++; } else { p.w++; p.s = 0; }
@@ -222,7 +232,7 @@
     else if (bestDist <= Math.max(2, Math.round(norm(variants[best], strict).length * 0.08))) kind = 'almost';
     else kind = 'wrong';
     judged = { kind: kind, hit: hit, closest: hit >= 0 ? hit : best, answer: answer };
-    record(kind === 'correct');
+    record(kind === 'correct', makeAttempt(kind, judged.closest, answer));
     renderFeedback();
     setState('result');
     $('btn-override').hidden = kind === 'correct';
@@ -278,6 +288,7 @@
     if (p) { p.w = Math.max(0, p.w - 1); p.c++; p.s = 1; }
     session.correct++; session.streak = 1;
     judged.kind = 'correct'; judged.hit = -1;
+    if (lastAttempt) { lastAttempt.r = 'c'; lastAttempt.m = []; lastAttempt.x = []; delete lastAttempt.u; persistLog(); }
     persist(); renderStats();
     $('feedback').textContent = '';
     var box = el('div', 'result good');
@@ -328,14 +339,232 @@
       b.addEventListener('click', function () { resetUI(true); });
       area.appendChild(b);
     } else {
-      area.appendChild(document.createTextNode('Erase all saved progress? '));
+      area.appendChild(document.createTextNode('Erase all saved progress and weak-spot history? '));
       var y = el('button', 'link', 'Yes, reset'); y.type = 'button';
-      y.addEventListener('click', function () { progress = {}; session = { answered: 0, correct: 0, streak: 0 }; persist(); renderStats(); resetUI(false); loadNext(); });
+      y.addEventListener('click', function () { progress = {}; log = []; lastAttempt = null; session = { answered: 0, correct: 0, streak: 0 }; persist(); persistLog(); renderStats(); resetUI(false); loadNext(); });
       var n = el('button', 'link', 'Cancel'); n.type = 'button';
       n.addEventListener('click', function () { resetUI(false); });
       area.appendChild(y); area.appendChild(document.createTextNode(' ')); area.appendChild(n);
     }
   }
+
+  // ---------- weak-spot analysis ----------
+  var TAG_LABELS = {
+    'bod-present': 'Present of bod (mae, oes, dw i + noun, adjective or place)',
+    'bod-imperfect': 'Imperfect of bod (roedd, roeddwn i + noun, adjective or place)',
+    'bod-past': 'Past of bod (bues i, buodd)',
+    'bod-future': 'Future of bod (bydd, bydda i)',
+    'bod-conditional': 'Conditional of bod (byddwn i, byddai)',
+    'bod-habitual': 'Habitual (bydda i’n… “usually”)',
+    'present-continuous': 'Present continuous (dw i’n gweithio)',
+    'imperfect-continuous': 'Imperfect continuous (roeddwn i’n gweithio)',
+    'perfect': 'Perfect (dw i wedi gorffen)',
+    'pluperfect': 'Pluperfect (roeddwn i wedi gorffen)',
+    'future-perfect': 'Future perfect (bydda i wedi gorffen)',
+    'conditional-perfect': 'Conditional perfect (byddwn i wedi gorffen)',
+    'past-short': 'Short-form past (gwelais i)',
+    'past-wnes': 'Past with wnes i (wnes i weld)',
+    'past-irregular': 'Irregular past (es i, des i, ces i)',
+    'future-short': 'Short-form future (gwna i, af i)',
+    'conditional-short': 'Short-form conditional (gwnawn i)',
+    'imperative': 'Commands (dere, peidiwch)',
+    'passive': 'Passive (cafodd ei…)',
+    'negative': 'Negative sentences',
+    'question': 'Questions',
+    'short-answer': 'Question with a short answer (Do, Naddo, Ydw…)',
+    'relative': 'Relative clauses (sy, sydd, a/y)',
+    'bod-clause': 'Clauses with bod or mai',
+    'conj-prep': 'Conjugated prepositions (arna i, ato fe)',
+    'comparative': 'Comparatives and superlatives',
+    'mi-fe': 'Particle mi / fe'
+  };
+
+  function wordsOf(str, strictForm) { var n = norm(str, strictForm); return n ? n.split(' ') : []; }
+
+  // Align typed words (A) with expected words (B). Returns, for each expected word, 'm' (match), 's' + typed index (near miss) or 'x' (missing).
+  function alignWords(A, B) {
+    var n = A.length, m = B.length, INF = 1e9, dp = [], i, j;
+    function sub(a, b) {
+      if (a === b) return 0;
+      var r = lev(a, b) / Math.max(a.length, b.length);
+      return r <= 0.5 ? r : INF;
+    }
+    for (i = 0; i <= n; i++) { dp.push(new Array(m + 1).fill(0)); }
+    for (i = 0; i <= n; i++) dp[i][0] = i;
+    for (j = 0; j <= m; j++) dp[0][j] = j;
+    for (i = 1; i <= n; i++) for (j = 1; j <= m; j++) {
+      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + sub(A[i - 1], B[j - 1]));
+    }
+    var res = new Array(m), eps = 1e-9;
+    i = n; j = m;
+    while (j > 0) {
+      if (i > 0 && Math.abs(dp[i][j] - (dp[i - 1][j - 1] + sub(A[i - 1], B[j - 1]))) < eps && sub(A[i - 1], B[j - 1]) < INF) {
+        res[j - 1] = A[i - 1] === B[j - 1] ? { t: 'm' } : { t: 's', i: i - 1 };
+        i--; j--;
+      } else if (i > 0 && Math.abs(dp[i][j] - (dp[i - 1][j] + 1)) < eps) { i--; }
+      else { res[j - 1] = { t: 'x' }; j--; }
+    }
+    return res;
+  }
+
+  function makeAttempt(kind, variantIdx, answer) {
+    var r = kind === 'correct' ? 'c' : kind === 'almost' ? 'a' : kind === 'revealed' ? 's' : 'w';
+    var a = { k: keyOf(current), t: Date.now(), r: r, v: variantIdx, m: [], x: [] };
+    if (r === 'c') return a;
+    if (!answer || !answer.trim() || r === 's' && !answer.trim()) { a.u = 1; return a; }
+    var vs = current.welsh[variantIdx];
+    var A = wordsOf(answer, settings.strict), B = wordsOf(vs, settings.strict);
+    var Td = wordsOf(answer, true), Bd = wordsOf(vs, true);
+    if (!B.length || A.length !== Td.length || B.length !== Bd.length) { a.u = 1; return a; }
+    var al = alignWords(A, B), matched = 0;
+    al.forEach(function (o) { if (o.t !== 'x') matched++; });
+    if (r !== 'a' && matched / B.length < 0.4) { a.u = 1; return a; } // answer too far off to say which words were the problem
+    al.forEach(function (o, j) {
+      if (o.t === 'x') a.m.push(Bd[j]);
+      else if (o.t === 's') a.x.push([Bd[j], Td[o.i]]);
+    });
+    return a;
+  }
+
+  var SENT_BY_KEY = null;
+  function sentByKey() {
+    if (!SENT_BY_KEY) { SENT_BY_KEY = {}; ALL.forEach(function (s) { SENT_BY_KEY[keyOf(s)] = s; }); }
+    return SENT_BY_KEY;
+  }
+
+  function analyse() {
+    var byKey = sentByKey(), types = {}, words = {}, used = 0, wordAtt = 0;
+    log.forEach(function (a) {
+      var s = byKey[a.k];
+      if (!s) return;
+      used++;
+      var err = a.r === 'c' ? 0 : a.r === 'a' ? 0.5 : 1;
+      (s.tags || []).forEach(function (t) {
+        var o = types[t] || (types[t] = { n: 0, err: 0 });
+        o.n++; o.err += err;
+      });
+      if (a.u || !s.welsh[a.v]) return;
+      wordAtt++;
+      var Lk = wordsOf(s.welsh[a.v], false), Sd = wordsOf(s.welsh[a.v], true);
+      var missed = {}, typed = {};
+      (a.m || []).forEach(function (w) { missed[norm(w, false)] = ''; });
+      (a.x || []).forEach(function (p) { missed[norm(p[0], false)] = p[1]; });
+      Lk.forEach(function (k, j) {
+        var o = words[k] || (words[k] = { disp: Sd[j], seen: 0, miss: 0, typed: {} });
+        o.seen++;
+        if (Object.prototype.hasOwnProperty.call(missed, k)) {
+          o.miss++;
+          var t = missed[k] || 'left out';
+          o.typed[t] = (o.typed[t] || 0) + 1;
+        }
+      });
+    });
+    var typeRows = Object.keys(types).filter(function (t) { return types[t].n >= 4 && TAG_LABELS[t]; }).map(function (t) {
+      var o = types[t];
+      return { tag: t, n: o.n, err: o.err, rate: o.err / o.n, score: (o.err + 1) / (o.n + 4) };
+    }).filter(function (r) { return r.err > 0; }).sort(function (a, b) { return b.score - a.score; }).slice(0, 10);
+    var wordRows = Object.keys(words).filter(function (k) { return words[k].seen >= 3 && words[k].miss >= 2; }).map(function (k) {
+      var o = words[k];
+      var top = Object.keys(o.typed).sort(function (a, b) { return o.typed[b] - o.typed[a]; }).slice(0, 2);
+      return { key: k, disp: o.disp, seen: o.seen, miss: o.miss, rate: o.miss / o.seen, score: (o.miss + 0.5) / (o.seen + 3), top: top };
+    }).sort(function (a, b) { return b.score - a.score; }).slice(0, 10);
+    return { attempts: used, wordAttempts: wordAtt, types: typeRows, words: wordRows };
+  }
+
+  function setFocus(f) {
+    focus = f;
+    var box = $('focus');
+    box.textContent = '';
+    box.hidden = !f;
+    $('levels').hidden = !!f;
+    if (f) {
+      box.appendChild(el('span', null, 'Practising: '));
+      box.appendChild(el('strong', null, f.label));
+      box.appendChild(el('span', 'count', f.pool.length + ' sentences'));
+      var x = el('button', 'link', 'Back to all sentences'); x.type = 'button';
+      x.addEventListener('click', function () { setFocus(null); renderStats(); loadNext(); });
+      box.appendChild(x);
+    }
+  }
+
+  function startFocus(f) {
+    if (!f.pool.length) return;
+    setFocus(f);
+    closeWeak();
+    renderStats();
+    loadNext();
+  }
+
+  function sentencesWithWord(key) {
+    return ALL.filter(function (s) {
+      return s.welsh.some(function (w) { return wordsOf(w, false).indexOf(key) >= 0; });
+    });
+  }
+
+  function barRow(list, title, pct, sub, onPractise) {
+    var li = el('li', 'wrow');
+    var top = el('div', 'wtop');
+    top.appendChild(el('span', 'wname', title));
+    top.appendChild(el('span', 'wpct', pct));
+    li.appendChild(top);
+    var bar = el('div', 'bar'); var fill = el('span'); fill.style.width = pct; bar.appendChild(fill); li.appendChild(bar);
+    var bot = el('div', 'wbot');
+    bot.appendChild(el('span', 'wsub', sub));
+    var b = el('button', 'btn small', 'Practise this'); b.type = 'button';
+    b.addEventListener('click', onPractise);
+    bot.appendChild(b);
+    li.appendChild(bot);
+    list.appendChild(li);
+  }
+
+  function renderWeak() {
+    var box = $('weak-body');
+    box.textContent = '';
+    var A = analyse();
+    box.appendChild(el('p', 'hint', 'Based on ' + A.attempts + ' answers you have given in this browser. Each ranking needs a few attempts before something shows up.'));
+    var h1 = el('h2', null, 'Sentence types that cause you the most trouble');
+    box.appendChild(h1);
+    if (!A.types.length) {
+      box.appendChild(el('p', 'empty', 'Not enough mistakes yet. Keep practising and this list will fill in.'));
+    } else {
+      var ul = el('ol', 'wlist');
+      A.types.forEach(function (r) {
+        var pct = Math.round(r.rate * 100) + '%';
+        barRow(ul, TAG_LABELS[r.tag], pct, 'not right first time: ' + (Math.round(r.err * 10) / 10) + ' of ' + r.n + ' answers', function () {
+          startFocus({ label: TAG_LABELS[r.tag], pool: ALL.filter(function (s) { return (s.tags || []).indexOf(r.tag) >= 0; }) });
+        });
+      });
+      box.appendChild(ul);
+    }
+    box.appendChild(el('h2', null, 'Words that cause you the most trouble'));
+    if (!A.words.length) {
+      box.appendChild(el('p', 'empty', 'No word has been missed often enough yet. A word needs at least 2 misses in 3 appearances.'));
+    } else {
+      var ul2 = el('ol', 'wlist');
+      A.words.forEach(function (r) {
+        var pct = Math.round(r.rate * 100) + '%';
+        var sub = 'missed ' + r.miss + ' of ' + r.seen + ' times' + (r.top.length ? '; you wrote: ' + r.top.join(', ') : '');
+        barRow(ul2, r.disp, pct, sub, function () {
+          startFocus({ label: 'sentences with “' + r.disp + '”', pool: sentencesWithWord(r.key) });
+        });
+      });
+      box.appendChild(ul2);
+    }
+    var foot = el('div', 'actions');
+    var dl = el('button', 'link', 'Download my history'); dl.type = 'button';
+    dl.addEventListener('click', function () {
+      var blob = new Blob([JSON.stringify({ progress: progress, log: log }, null, 1)], { type: 'application/json' });
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ymarfer-history.json';
+      document.body.appendChild(a); a.click(); a.remove();
+    });
+    foot.appendChild(dl);
+    box.appendChild(foot);
+  }
+
+  function openWeak() { renderWeak(); $('weak').hidden = false; $('card').hidden = true; $('btn-weak').setAttribute('aria-pressed', 'true'); window.scrollTo(0, 0); }
+  function closeWeak() { $('weak').hidden = true; $('card').hidden = false; $('btn-weak').setAttribute('aria-pressed', 'false'); }
+  $('btn-weak').addEventListener('click', function () { if ($('weak').hidden) openWeak(); else closeWeak(); });
+  $('btn-weak-close').addEventListener('click', closeWeak);
 
   // ---------- start ----------
   renderLevels();
