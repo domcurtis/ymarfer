@@ -59,13 +59,8 @@
   function norm(str, strict) {
     var s = str.normalize('NFC').toLowerCase().replace(/[’‘ʼ`´]/g, "'");
     s = colloquial(s);
-    if (!strict) {
-      s = s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/'/g, '');
-    }
-    return s.replace(/[“”"]/g, '')
-      .replace(/[–—-]/g, ' ')
-      .replace(/[.,!?;:…()\[\]]/g, ' ')
-      .replace(/\s+/g, ' ').trim();
+    s = WelshDialect.equiv(s, strict);   // dialect equivalences (e = o, ble = lle, optional mi / fe ...)
+    return strict ? s : s.replace(/'/g, '');
   }
   function lev(a, b) {
     if (a === b) return 0;
@@ -239,13 +234,20 @@
     $('btn-next').focus({ preventScroll: true });
   }
 
+  // Words as the teacher wrote them (lower case, no punctuation), for tapping and for the vocabulary list.
+  function rawWords(str) {
+    return str.toLowerCase().replace(/[\u2019\u2018]/g, "'").split(/\s+/).map(function (w) {
+      return w.replace(/^[^\p{L}']+|[^\p{L}']+$/gu, '');
+    }).filter(function (w) { return w && norm(w, false); });
+  }
+
   // After an answer is shown the learner taps the words they did not know; those words feed the vocabulary list.
   function wordPicker(variantText) {
     var row = el('div', 'row');
     row.appendChild(el('span', 'k', 'Tap any words you did not know'));
     var wrap = el('div', 'wordpick');
     var seen = {};
-    wordsOf(variantText, true).forEach(function (w) {
+    rawWords(variantText).forEach(function (w) {
       if (seen[w]) return; seen[w] = true;
       var b = el('button', 'wchip', w); b.type = 'button';
       var on = !!(lastAttempt && lastAttempt.w && lastAttempt.w.indexOf(w) >= 0);
@@ -517,7 +519,8 @@
       if (!s || !s.welsh[a.v]) return;
       used++;
       var tags = (s.tags || []).filter(function (t) { return RX[t]; });
-      var E = wordsOf(s.welsh[a.v], false), Sd = wordsOf(s.welsh[a.v], true);
+      var E = wordsOf(s.welsh[a.v], false);
+      var Rw = rawWords(s.welsh[a.v]);
       var haveInfo = a.r === 'c' || !a.u || !!a.d;   // do we know what went wrong?
       var missedTok = [], typedTok = null;
       if (a.r !== 'c') {
@@ -541,8 +544,9 @@
       var marked = {};
       (a.w || []).forEach(function (w) { marked[norm(w, false)] = true; });
       var counted = {};
-      E.forEach(function (k, j) {
-        var o = words[k] || (words[k] = { disp: Sd[j], seen: 0, miss: 0 });
+      Rw.forEach(function (rw) {
+        var k = norm(rw, false);
+        var o = words[k] || (words[k] = { disp: rw, seen: 0, miss: 0 });
         o.seen++;
         if (marked[k] && !counted[k]) { o.miss++; counted[k] = true; o.ex = { en: s.english, cy: s.welsh[a.v] }; }
       });
