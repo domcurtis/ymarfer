@@ -8,7 +8,7 @@
   // 1. Single-word equivalences: [canonical, other forms...]. Mutated forms are listed separately so mutation is still checked.
   var CLASSES = [
     // pronouns: "he" (South e/fe, North o/fo) and "me" (fi/mi), "you" (ti/di/chdi)
-    ['fo', 'e', 'o', 'fe'],
+    ['o', 'e'], ['fo', 'fe'],
     ['fi', 'mi'],
     ['ti', 'di', 'chdi'],
     // to be: dialect forms of the present and imperfect
