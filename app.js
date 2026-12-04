@@ -181,7 +181,6 @@
     $('actions-ask').hidden = next !== 'ask';
     $('actions-result').hidden = next !== 'result';
     $('answer').disabled = next !== 'ask';
-    $('keys').hidden = next !== 'ask';
   }
 
   function loadNext() {
@@ -343,21 +342,6 @@
   $('answer').addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); check(false); }
   });
-
-  var KEYS = ['â', 'ê', 'î', 'ô', 'û', 'ŵ', 'ŷ', 'ï', 'á', "'"];
-  KEYS.forEach(function (ch) {
-    var b = el('button', null, ch);
-    b.type = 'button';
-    b.setAttribute('aria-label', 'Insert ' + ch);
-    b.addEventListener('mousedown', function (e) { e.preventDefault(); });
-    b.addEventListener('click', function () {
-      var t = $('answer');
-      t.focus();
-      t.setRangeText(ch, t.selectionStart, t.selectionEnd, 'end');
-    });
-    $('keys').appendChild(b);
-  });
-
   var strictBox = $('opt-strict');
   strictBox.checked = settings.strict;
   strictBox.addEventListener('change', function () { settings.strict = strictBox.checked; persist(); });
