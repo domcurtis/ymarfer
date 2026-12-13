@@ -213,12 +213,14 @@
     var strict = settings.strict;
     var variants = current.welsh;
     var user = norm(answer, strict);
+    var raw = answer.trim().toLowerCase();
     var hit = -1, best = 0, bestDist = Infinity, i, d;
     for (i = 0; i < variants.length; i++) {
       var v = norm(variants[i], strict);
       if (v === user) { hit = i; break; }
       d = lev(user, v);
-      if (d < bestDist) { bestDist = d; best = i; }
+      // Dialect rules can make several variants identical (mi dorrodd = torrodd); break ties by the literal spelling.
+      if (d < bestDist || (d === bestDist && lev(raw, variants[i].toLowerCase()) < lev(raw, variants[best].toLowerCase()))) { bestDist = d; best = i; }
     }
     var kind;
     if (revealOnly) kind = 'revealed';
