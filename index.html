@@ -7,7 +7,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,600..800,100&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&display=swap">
 <style>
   /* Layout: one centred column. Prompt first, answer box under it, feedback below. Practice tool, not a landing page. */
   :root {
@@ -59,13 +59,8 @@
     display: flex; flex-direction: column; gap: 18px;
   }
 
-  .top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; }
-  .brand h1 { margin: 0; font: 700 28px/1.1 var(--font-display); letter-spacing: -0.01em; }
-  .brand p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
-  .stats { display: flex; gap: 20px; margin: 0; }
-  .stats div { display: flex; flex-direction: column; min-width: 0; }
-  .stats dt { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
-  .stats dd { margin: 0; font: 600 20px/1.2 var(--font-display); font-variant-numeric: tabular-nums; }
+  .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+  .brand h1 { margin: 0; font: 750 32px/1.05 "Fraunces", Georgia, serif; font-variation-settings: "SOFT" 100, "opsz" 72; letter-spacing: -0.015em; }
 
   .levels { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .chip {
@@ -74,7 +69,6 @@
   }
   .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
   .chip small { opacity: 0.75; margin-left: 4px; font-variant-numeric: tabular-nums; }
-  .levels .link { margin-left: auto; }
 
   .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 22px; display: flex; flex-direction: column; gap: 16px; }
   .meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -125,8 +119,6 @@
   .note { margin: 0; font-size: 13px; color: var(--warn); }
 
   .foot { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; color: var(--muted); font-size: 14px; }
-  .foot label { display: inline-flex; gap: 8px; align-items: center; cursor: pointer; }
-  .foot input { width: 18px; height: 18px; accent-color: var(--accent); }
   .weakbtn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
   .focus { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; background: var(--accent-soft); color: var(--ink); border-radius: 10px; padding: 10px 14px; }
   .focus .count { color: var(--muted); font-size: 14px; }
@@ -164,14 +156,8 @@
   <header class="top">
     <div class="brand">
       <h1>Ymarfer Cymraeg</h1>
-      <p>Translate the English sentence into Welsh.</p>
     </div>
     <button class="btn weakbtn" id="btn-weak" type="button" aria-pressed="false">My weak spots</button>
-    <dl class="stats" aria-label="Progress">
-      <div><dt>This session</dt><dd id="st-score">0 / 0</dd></div>
-      <div><dt>Streak</dt><dd id="st-streak">0</dd></div>
-      <div><dt>Mastered</dt><dd id="st-mastered">0</dd></div>
-    </dl>
   </header>
 
   <section class="levels" id="levels" aria-label="Levels to practise"></section>
@@ -209,7 +195,6 @@
   </main>
 
   <footer class="foot">
-    <label><input type="checkbox" id="opt-strict"> Strict spelling (accents and apostrophes)</label>
     <span class="spacer"></span>
     <span id="reset-area"><button class="link" id="btn-reset" type="button">Reset progress</button></span>
   </footer>

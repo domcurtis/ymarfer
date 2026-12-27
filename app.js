@@ -11,13 +11,12 @@
   var saved = {};
   try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {}; } catch (e) { saved = {}; }
   var settings = {
-    levels: Array.isArray(saved.levels) && saved.levels.length ? saved.levels.filter(function (l) { return LEVELS.indexOf(l) >= 0; }) : LEVELS.slice(),
-    strict: !!saved.strict
+    levels: Array.isArray(saved.levels) && saved.levels.length ? saved.levels.filter(function (l) { return LEVELS.indexOf(l) >= 0; }) : LEVELS.slice()
   };
   if (!settings.levels.length) settings.levels = LEVELS.slice();
   var progress = saved.progress || {}; // key -> {c: correct, w: wrong, s: current streak}
   function persist() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ levels: settings.levels, strict: settings.strict, progress: progress })); } catch (e) { /* ignore */ }
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ levels: settings.levels, progress: progress })); } catch (e) { /* ignore */ }
   }
 
   // Attempt log for the "My weak spots" analysis (kept separately from progress).
@@ -56,11 +55,11 @@
     return s;
   }
   // Normalise for comparison. Lenient mode ignores accents, apostrophes, case and punctuation.
-  function norm(str, strict) {
+  function norm(str) {
     var s = str.normalize('NFC').toLowerCase().replace(/[’‘ʼ`´]/g, "'");
     s = colloquial(s);
-    s = WelshDialect.equiv(s, strict);   // dialect equivalences (e = o, ble = lle, optional mi / fe ...)
-    return strict ? s : s.replace(/'/g, '');
+    s = WelshDialect.equiv(s, false);   // dialect equivalences (e = o, ble = lle, optional mi / fe ...)
+    return s.replace(/'/g, '');
   }
   function lev(a, b) {
     if (a === b) return 0;
@@ -76,7 +75,7 @@
     return prev[b.length];
   }
   function tokens(str) {
-    return str.split(/\s+/).filter(Boolean).map(function (raw) { return { raw: raw, n: norm(raw, settings.strict), off: false }; });
+    return str.split(/\s+/).filter(Boolean).map(function (raw) { return { raw: raw, n: norm(raw), off: false }; });
   }
   // Mark tokens that are not part of the longest common word sequence.
   function markDiff(A, B) {
@@ -104,7 +103,6 @@
 
   // ---------- state ----------
   var current = null, state = 'ask', judged = null, recent = [], focus = null, lastAttempt = null;
-  var session = { answered: 0, correct: 0, streak: 0 };
 
   function pool() { if (focus) return focus.pool; return ALL.filter(function (s) { return settings.levels.indexOf(s.level) >= 0; }); }
   function weight(s) {
@@ -138,21 +136,10 @@
         var i = settings.levels.indexOf(lv);
         if (i >= 0) { if (settings.levels.length > 1) settings.levels.splice(i, 1); }
         else settings.levels.push(lv);
-        persist(); renderLevels(); renderStats(); loadNext();
+        persist(); renderLevels(); loadNext();
       });
       box.appendChild(b);
     });
-    var all = el('button', 'link', 'All levels');
-    all.type = 'button';
-    all.addEventListener('click', function () { settings.levels = LEVELS.slice(); persist(); renderLevels(); renderStats(); loadNext(); });
-    box.appendChild(all);
-  }
-
-  function renderStats() {
-    $('st-score').textContent = session.correct + ' / ' + session.answered;
-    $('st-streak').textContent = String(session.streak);
-    var mastered = pool().filter(function (s) { var p = progress[keyOf(s)]; return p && p.s >= MASTERED_STREAK; }).length;
-    $('st-mastered').textContent = mastered + ' / ' + pool().length;
   }
 
   function renderPrompt() {
@@ -202,21 +189,18 @@
     var k = keyOf(current);
     var p = progress[k] || (progress[k] = { c: 0, w: 0, s: 0 });
     if (correct) { p.c++; p.s++; } else { p.w++; p.s = 0; }
-    session.answered++;
-    if (correct) { session.correct++; session.streak++; } else { session.streak = 0; }
-    persist(); renderStats();
+    persist();
   }
 
   function check(revealOnly) {
     var answer = $('answer').value;
     if (!revealOnly && !answer.trim()) { $('answer').focus(); return; }
-    var strict = settings.strict;
     var variants = current.welsh;
-    var user = norm(answer, strict);
+    var user = norm(answer);
     var raw = answer.trim().toLowerCase();
     var hit = -1, best = 0, bestDist = Infinity, i, d;
     for (i = 0; i < variants.length; i++) {
-      var v = norm(variants[i], strict);
+      var v = norm(variants[i]);
       if (v === user) { hit = i; break; }
       d = lev(user, v);
       // Dialect rules can make several variants identical (mi dorrodd = torrodd); break ties by the literal spelling.
@@ -225,7 +209,7 @@
     var kind;
     if (revealOnly) kind = 'revealed';
     else if (hit >= 0) kind = 'correct';
-    else if (bestDist <= Math.max(2, Math.round(norm(variants[best], strict).length * 0.08))) kind = 'almost';
+    else if (bestDist <= Math.max(2, Math.round(norm(variants[best]).length * 0.08))) kind = 'almost';
     else kind = 'wrong';
     judged = { kind: kind, hit: hit, closest: hit >= 0 ? hit : best, answer: answer };
     record(kind === 'correct', makeAttempt(kind, judged.closest, answer));
@@ -317,10 +301,9 @@
     if (!judged || judged.kind === 'correct') return;
     var k = keyOf(current), p = progress[k];
     if (p) { p.w = Math.max(0, p.w - 1); p.c++; p.s = 1; }
-    session.correct++; session.streak = 1;
     judged.kind = 'correct'; judged.hit = -1;
     if (lastAttempt) { lastAttempt.r = 'c'; lastAttempt.m = []; lastAttempt.x = []; delete lastAttempt.u; persistLog(); }
-    persist(); renderStats();
+    persist();
     $('feedback').textContent = '';
     var box = el('div', 'result good');
     var h = el('h2', null, 'Counted as correct'); box.appendChild(h);
@@ -344,9 +327,6 @@
   $('answer').addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); check(false); }
   });
-  var strictBox = $('opt-strict');
-  strictBox.checked = settings.strict;
-  strictBox.addEventListener('change', function () { settings.strict = strictBox.checked; persist(); });
 
   function resetUI(confirming) {
     var area = $('reset-area');
@@ -358,7 +338,7 @@
     } else {
       area.appendChild(document.createTextNode('Erase all saved progress and weak-spot history? '));
       var y = el('button', 'link', 'Yes, reset'); y.type = 'button';
-      y.addEventListener('click', function () { progress = {}; log = []; lastAttempt = null; session = { answered: 0, correct: 0, streak: 0 }; persist(); persistLog(); renderStats(); resetUI(false); loadNext(); });
+      y.addEventListener('click', function () { progress = {}; log = []; lastAttempt = null; persist(); persistLog(); resetUI(false); loadNext(); });
       var n = el('button', 'link', 'Cancel'); n.type = 'button';
       n.addEventListener('click', function () { resetUI(false); });
       area.appendChild(y); area.appendChild(document.createTextNode(' ')); area.appendChild(n);
@@ -434,7 +414,7 @@
     };
   })();
 
-  function wordsOf(str, strictForm) { var n = norm(str, strictForm); return n ? n.split(' ') : []; }
+  function wordsOf(str) { var n = norm(str); return n ? n.split(' ') : []; }
 
   // Align typed words (A) with expected words (B). Returns, for each expected word, 'm' (match), 's' + typed index (near miss) or 'x' (missing).
   function alignWords(A, B) {
@@ -468,7 +448,7 @@
     if (r === 'c') return a;
     if (!answer || !answer.trim()) { a.u = 1; return a; }
     var vs = current.welsh[variantIdx];
-    var A = wordsOf(answer, settings.strict), B = wordsOf(vs, settings.strict);
+    var A = wordsOf(answer), B = wordsOf(vs);
     var Td = wordsOf(answer, true), Bd = wordsOf(vs, true);
     if (!B.length || A.length !== Td.length || B.length !== Bd.length) { a.u = 1; a.d = norm(answer, false).slice(0, 300); return a; }
     var al = alignWords(A, B), matched = 0;
@@ -559,7 +539,7 @@
       box.appendChild(el('strong', null, f.label));
       box.appendChild(el('span', 'count', f.pool.length + ' sentences'));
       var x = el('button', 'link', 'Back to all sentences'); x.type = 'button';
-      x.addEventListener('click', function () { setFocus(null); renderStats(); loadNext(); });
+      x.addEventListener('click', function () { setFocus(null); loadNext(); });
       box.appendChild(x);
     }
   }
@@ -568,7 +548,6 @@
     if (!f.pool.length) return;
     setFocus(f);
     closeWeak();
-    renderStats();
     loadNext();
   }
 
@@ -657,7 +636,6 @@
 
   // ---------- start ----------
   renderLevels();
-  renderStats();
   resetUI(false);
   loadNext();
 })();
