@@ -264,7 +264,10 @@
 
     if (j.kind === 'almost' || j.kind === 'wrong') {
       var A = tokens(j.answer), B = tokens(s.welsh[j.closest]);
-      if (j.kind === 'almost') markDiff(A, B); // word highlights only help for a near miss
+      markDiff(A, B);
+      // On a far-off answer almost every word differs, so highlighting would be noise.
+      var aw = A.filter(function (t) { return t.n; }), offs = aw.filter(function (t) { return t.off; }).length;
+      if (j.kind === 'wrong' && offs > aw.length * 0.6) { A.forEach(function (t) { t.off = false; }); B.forEach(function (t) { t.off = false; }); }
       var r1 = el('div', 'row'); r1.appendChild(el('span', 'k', 'Your answer'));
       var v1 = el('span', 'v'); renderTokens(v1, A, 'miss'); r1.appendChild(v1); box.appendChild(r1);
       var r2 = el('div', 'row'); r2.appendChild(el('span', 'k', 'Closest accepted answer'));
